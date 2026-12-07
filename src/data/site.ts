@@ -54,14 +54,14 @@ export const home = {
   },
 };
 
-// The band between Services and Work, with its own nav link. Leave `href` empty until the example site is live:
-// the name is then shown without a link.
+// The band between Services and Work, with its own nav link.
+// If `example.href` is empty the name is shown without a link.
 export const websites = {
   label: '// websites',
   heading: 'I build websites too',
   lede: 'Alongside the Salesforce work, I design and build websites.',
   exampleLabel: 'Example work',
-  example: { label: 'Fit with Finn', href: '' } satisfies Link,
+  example: { label: 'Fit with Finn', href: 'https://fitwithfinn.com' } satisfies Link,
   exampleNote: 'Gym website',
 };
 

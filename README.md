@@ -27,7 +27,7 @@ All wording lives in `src/data/`:
 - `work.ts`: the work history by employer. The staircase drawing has one step per role.
 - `figures.ts`: the figure captions.
 
-The websites band links to an example site: set `websites.example.href` in `site.ts`. While it is empty the name is shown without a link.
+The websites band links to an example site, set as `websites.example` in `site.ts`. If its `href` is empty the name is shown without a link.
 
 ## Commands
 
