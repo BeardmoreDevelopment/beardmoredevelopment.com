@@ -1,0 +1,22 @@
+---
+// The frame a drawing sits in. The WebGL model is drawn over it by src/scripts/drawing.js.
+import { holdButton, type Figure } from '../data/figures';
+
+interface Props {
+  figure: Figure;
+  class?: string;
+  /** Set on the services stage, whose caption changes with the slide. */
+  captionId?: string;
+}
+
+const { figure, class: className, captionId } = Astro.props;
+---
+
+<figure class:list={['stage', className]} data-fig={figure.fig}>
+  <slot />
+  <button class="hold" type="button">{holdButton}</button>
+  <figcaption id={captionId}>
+    {figure.code && <code id="svcCode" aria-hidden="true">{figure.code}</code>}
+    <b>{figure.no}</b><span>{figure.caption}</span>
+  </figcaption>
+</figure>

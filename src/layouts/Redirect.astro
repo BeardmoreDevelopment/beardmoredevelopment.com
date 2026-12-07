@@ -1,0 +1,32 @@
+---
+// The site used to have a page per section. Those addresses now send the reader to the section on the home page.
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props {
+  /** The id of the section on the home page. */
+  to: string;
+  label: string;
+}
+
+const { to, label } = Astro.props;
+const href = `/#${to}`;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${label} | ${site.name}`}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL('/', Astro.site).href} />
+    <meta http-equiv="refresh" content={`0; url=${href}`} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main class="moved">
+      <p>This page has moved. <a class="textlink" href={href}>{label}</a></p>
+    </main>
+  </body>
+</html>

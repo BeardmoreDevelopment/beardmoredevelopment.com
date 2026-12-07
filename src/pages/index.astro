@@ -1,34 +1,256 @@
 ---
-import ContactCta from '../components/ContactCta.astro';
-import Hero from '../components/Hero.astro';
-import Row from '../components/Row.astro';
-import SectionLabel from '../components/SectionLabel.astro';
-import ServiceCard from '../components/ServiceCard.astro';
-import TextLink from '../components/TextLink.astro';
-import { services } from '../data/services';
-import { home } from '../data/site';
+import Block from '../components/Block.astro';
+import EmailActions from '../components/EmailActions.astro';
+import Rows from '../components/Rows.astro';
+import SheetHead from '../components/SheetHead.astro';
+import Stage from '../components/Stage.astro';
+import Ticks from '../components/Ticks.astro';
+import { figures, serviceFigures } from '../data/figures';
+import { services, servicesPage } from '../data/services';
+import { about, contact, home, site, websites } from '../data/site';
+import { employers, workPage, type Role } from '../data/work';
 import Base from '../layouts/Base.astro';
+
+// The staircase drawing has one step per role, oldest first.
+const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const startOf = (role: Role) => role.dates.split(/\s[–-]\s/)[0];
+const stamp = (role: Role) => {
+  const [month, year] = startOf(role).toLowerCase().split(' ');
+  return Number(year) * 12 + months.indexOf(month);
+};
+const byStart = employers.flatMap((employer) => employer.roles).sort((a, b) => stamp(a) - stamp(b));
+
+const diagram = home.diagram;
+const sheetCount = '05';
 ---
 
-<Base title={home.title} description={home.description}>
-  <Hero />
+<Base title={home.title} description={home.description} sheetCount={sheetCount} home>
+  <Fragment slot="before-main">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+  </Fragment>
 
-  <section class="pb-10">
-    <SectionLabel>{home.servicesLabel}</SectionLabel>
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {services.map((s) => <ServiceCard slug={s.slug} id={s.id} title={s.title} text={s.summary} />)}
+  <section class="sheet sheet--hero" id="intro" data-sheet="01">
+    <div class="sheet__head">
+      <p class="eyebrow"><b>Sheet 01</b> {home.hero.eyebrow}, {site.contact.location}</p>
+      <h1>{home.hero.headline} <em>{home.hero.highlight}</em></h1>
+      <p class="lede">{home.hero.lede}</p>
+      <EmailActions />
+      <p class="avail">{site.contact.availability}</p>
+    </div>
+    <Stage figure={figures.intro} class="stage--hero">
+      <!-- Shown only when WebGL is not available. -->
+      <svg
+        viewBox="0 0 360 220"
+        role="img"
+        aria-label={diagram.label}
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        font-size="11"
+        text-anchor="middle"
+        font-family="monospace"
+      >
+        <rect x="10" y="70" width="90" height="60"></rect>
+        <text x="55" y="104" fill="currentColor" stroke="none">{diagram.source}</text>
+        <rect x="135" y="50" width="90" height="100" stroke-dasharray="5 4" style="stroke:var(--accent)"></rect>
+        {
+          diagram.framework.map((line, i) => (
+            <text x="180" y={96 + i * 16} fill="currentColor" stroke="none">
+              {line}
+            </text>
+          ))
+        }
+        {
+          diagram.targets.map((target, i) => (
+            <>
+              <rect x="260" y={30 + i * 60} width="90" height="40" />
+              <text x="305" y={54 + i * 60} fill="currentColor" stroke="none">
+                {target}
+              </text>
+            </>
+          ))
+        }
+        <path d="M100 100h35M225 80l35-30M225 100l35 10M225 125l35 45"></path>
+      </svg>
+    </Stage>
+    <ul class="index" aria-label={servicesPage.heading}>
+      {
+        services.map((service, i) => (
+          <li>
+            <a href={`#svc-${service.slug}`} data-go="services" data-slide={i}>
+              <span class="id">{service.id}</span>
+              <span class="t">{service.title}</span>
+              <span class="ar" aria-hidden="true">
+                &rarr;
+              </span>
+              <span class="s">{service.summary}</span>
+            </a>
+          </li>
+        ))
+      }
     </ul>
   </section>
 
-  <section class="pb-10">
-    <SectionLabel>{home.workLabel}</SectionLabel>
-    <ul class="border-b border-line">
-      {home.work.map((row) => <Row {...row} />)}
-    </ul>
-    <TextLink href={home.workLink.href} class="mt-2 font-mono text-sm">
-      {home.workLink.label}&nbsp;<span aria-hidden="true">&rarr;</span>
-    </TextLink>
+  <section class="sheet sheet--svc" id="services" data-sheet="02">
+    <SheetHead sheet="02" label={servicesPage.label} heading={servicesPage.heading} lede={servicesPage.lede} />
+    <Stage figure={serviceFigures[0]} captionId="svcCap">
+      <p class="count" aria-hidden="true"><b id="cnt">01</b><i></i>0{services.length}</p>
+      <button class="orb" id="orb" type="button" aria-label={servicesPage.next}>&rarr;</button>
+    </Stage>
+    <div class="rail" role="group" aria-label={servicesPage.chooser}>
+      <div class="rail__tabs" role="tablist">
+        {
+          services.map((service, i) => (
+            <button
+              class="rail__tab"
+              type="button"
+              role="tab"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`svc-${service.slug}`}
+            >
+              {service.id}
+              <span>{service.title}</span>
+            </button>
+          ))
+        }
+      </div>
+      <button class="rail__arrow" id="prev" type="button" aria-label={servicesPage.previous} disabled>&larr;</button>
+      <button class="rail__arrow" id="next" type="button" aria-label={servicesPage.next}>&rarr;</button>
+    </div>
+    <div class="slides" id="slides" tabindex="0" aria-label={`${servicesPage.listHeading}, use the left and right arrow keys`}>
+      {
+        services.map((service, i) => (
+          <article
+            class="slide"
+            id={`svc-${service.slug}`}
+            role="tabpanel"
+            aria-label={service.title}
+            data-fig={serviceFigures[i].fig}
+            data-figno={serviceFigures[i].no}
+            data-cap={serviceFigures[i].caption}
+            data-code={serviceFigures[i].code}
+          >
+            <header class="slide__head">
+              <span class="slide__num" aria-hidden="true">
+                {service.id.replace(/\D/g, '')}
+              </span>
+              <div>
+                <p class="eyebrow">
+                  <b>{service.id}</b> {i + 1} of {services.length}
+                </p>
+                <h3>{service.title}</h3>
+                <p class="slide__sum">{service.summary}</p>
+              </div>
+            </header>
+            <Block label={servicesPage.labels.intro}>
+              <div class="prose">
+                {service.intro.map((paragraph) => <p>{paragraph}</p>)}
+              </div>
+            </Block>
+            <div class="spec">
+              <Block label={servicesPage.labels.needs}>
+                <Ticks items={service.needs} />
+              </Block>
+              <Block label={servicesPage.labels.deliverables}>
+                <Ticks items={service.deliverables} />
+              </Block>
+            </div>
+            <Block label={servicesPage.labels.evidence}>
+              <Rows items={service.evidence} />
+            </Block>
+          </article>
+        ))
+      }
+    </div>
   </section>
 
-  <ContactCta />
+  <section class="band" id="websites" aria-labelledby="websites-heading">
+    <div class="band__in">
+      <div>
+        <p class="eyebrow"><b>{websites.label.replace(/^\/\/\s*/, '')}</b></p>
+        <h2 id="websites-heading">{websites.heading}</h2>
+        <p class="lede">{websites.lede}</p>
+      </div>
+      {
+        websites.example.href ? (
+          <a class="band__card" href={websites.example.href} rel="noopener">
+            <span class="id">{websites.exampleLabel}</span>
+            <span class="t">{websites.example.label}</span>
+            <span class="ar" aria-hidden="true">
+              &nearr;
+            </span>
+            <span class="s">{websites.exampleNote}</span>
+          </a>
+        ) : (
+          <p class="band__card">
+            <span class="id">{websites.exampleLabel}</span>
+            <span class="t">{websites.example.label}</span>
+            <span class="s">{websites.exampleNote}</span>
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="sheet sheet--flip" id="work" data-sheet="03">
+    <SheetHead sheet="03" label={workPage.label} heading={workPage.heading} lede={workPage.lede} />
+    <Stage figure={figures.work} />
+    <div class="sheet__body">
+      {
+        employers.map((employer) => (
+          <section class="employer">
+            <h3>{employer.name}</h3>
+            {employer.roles.map((role) => (
+              <article class="role" data-step={byStart.indexOf(role)} data-start={startOf(role)}>
+                <h4>{role.title}</h4>
+                <p class="dates">{role.dates}</p>
+                <Ticks items={role.points} />
+              </article>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="sheet" id="about" data-sheet="04">
+    <SheetHead sheet="04" label={about.label} heading={about.heading} lede={about.lede} />
+    <Stage figure={figures.about} />
+    <div class="sheet__body">
+      <Block label={about.whoLabel}>
+        <div class="prose">
+          {about.who.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </Block>
+      <Block label={about.howLabel}>
+        <Rows items={about.how} />
+      </Block>
+      <Block label={about.historyLabel}>
+        <p class="prose">
+          <span>
+            {about.historyIntro}
+            <a class="textlink" href={about.historyLink.href}>{about.historyLink.label}</a>.
+          </span>
+        </p>
+      </Block>
+    </div>
+  </section>
+
+  <section class="sheet sheet--flip" id="contact" data-sheet="05">
+    <SheetHead sheet="05" label={contact.label} heading={contact.heading} lede={site.contact.availability}>
+      <p class="avail">{site.contact.location}</p>
+      <EmailActions />
+    </SheetHead>
+    <Stage figure={figures.contact} />
+    <div class="sheet__body">
+      <Block label={contact.includeLabel}>
+        <Rows items={contact.include} />
+      </Block>
+    </div>
+  </section>
 </Base>
+
+<script>
+  import '../scripts/drawing.js';
+</script>

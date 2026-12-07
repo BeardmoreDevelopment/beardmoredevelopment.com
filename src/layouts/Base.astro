@@ -1,18 +1,25 @@
 ---
 import '../styles/global.css';
-import Nav from '../components/Nav.astro';
-import TitleBlock from '../components/TitleBlock.astro';
 import { site } from '../data/site';
 
 interface Props {
   title: string;
   description: string;
+  /** True on the home page, where the nav scrolls to sections instead of loading a page. */
+  home?: boolean;
+  /** The sheet number shown in the header. The home page updates it while scrolling. */
+  sheet?: string;
+  sheetCount?: string;
   /** For the 404 page: no canonical URL, and kept out of search results. */
   noindex?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, home = false, sheet = '01', sheetCount, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// "beardmoreDevelopment()" in full, "bD()" on narrow screens.
+const first = site.wordmark.replace(/\(\)$/, '');
+const rest = '()';
+const short = first[0] + first.replace(/[^A-Z]/g, '');
 ---
 
 <!doctype html>
@@ -23,7 +30,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#e6ebee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a2742" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -34,21 +42,54 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-drafting-grid flex min-h-screen flex-col bg-bg font-sans text-ink antialiased">
-    <a
-      href="#main"
-      class="sr-only rounded-md bg-accent px-4 py-3 font-semibold text-bg focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:z-10"
-    >
-      {site.skipLink}
-    </a>
-    <Nav />
-    <main id="main" class="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-8">
+  <body>
+    <a class="skip" href="#main">{site.skipLink}</a>
+    <header class="nav">
+      <a
+        class="nav__mark"
+        href={home ? '#intro' : '/'}
+        data-go={home ? 'intro' : undefined}
+        aria-label={`${site.name}, ${home ? 'back to the top' : 'home'}`}
+      >
+        <span class="full">{first}<i>{rest}</i></span><span class="short">{short}<i>{rest}</i></span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          {
+            site.nav.map((id) => (
+              <li>
+                <a href={home ? `#${id}` : `/#${id}`} data-go={home ? id : undefined}>
+                  {id}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <p class="nav__sheet" aria-hidden="true">
+        SHEET <b id="sheetNo">{sheet}</b>{sheetCount && ` / ${sheetCount}`}
+      </p>
+      <span class="nav__bar" id="bar"></span>
+    </header>
+    <slot name="before-main" />
+    <main id="main">
       <slot />
     </main>
-    <TitleBlock />
+    <footer class="titleblock">
+      <dl>
+        {
+          site.titleBlock.map((cell) => (
+            <div>
+              <dt>{cell.label}</dt>
+              <dd>{cell.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </footer>
   </body>
 </html>
