@@ -1,13 +1,10 @@
 ---
-// The email button with the address beside it as text.
+// The email button, the address as text, and a button that copies it.
 import { site } from '../data/site';
-import EmailButton from './EmailButton.astro';
-import TextLink from './TextLink.astro';
 ---
 
-<div class="flex flex-col items-start gap-x-5 gap-y-2 sm:flex-row sm:items-center">
-  <EmailButton />
-  <TextLink href={`mailto:${site.email}`} class="font-mono text-xs break-all sm:text-sm">
-    {site.email}
-  </TextLink>
+<div class="actions">
+  <a class="btn" href={`mailto:${site.email}`}>{site.emailButton} <span aria-hidden="true">&rarr;</span></a>
+  <span class="addr">{site.email}</span>
+  <button class="btn btn--ghost" type="button" data-copy={site.email}>{site.copyButton}</button>
 </div>

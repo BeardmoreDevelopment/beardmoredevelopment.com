@@ -1,5 +1,5 @@
-// Site-wide copy and the copy for the home, about, contact and 404 pages.
-// Services are in services.ts and the work history is in work.ts.
+// Site-wide copy and the copy for the intro, websites, about and contact sections and the 404 page.
+// Services are in services.ts, the work history is in work.ts and the figure captions are in figures.ts.
 // Edit wording here, not in the components.
 
 export interface Link {
@@ -19,14 +19,10 @@ export const site = {
   email: 'matthew.beardmore@beardmoredevelopment.com',
   emailButton: 'Email me',
   skipLink: 'Skip to content',
-  nav: [
-    { label: 'services', href: '/services/' },
-    { label: 'work', href: '/work/' },
-    { label: 'about', href: '/about/' },
-    { label: 'contact', href: '/contact/' },
-  ] satisfies Link[],
+  // Each entry is the id of a section on the home page.
+  nav: ['services', 'work', 'about', 'contact'],
+  copyButton: 'Copy address',
   contact: {
-    label: '// contact',
     availability: 'Available for contract work alongside a full-time role.',
     location: 'UK / Remote',
   },
@@ -43,7 +39,8 @@ export const home = {
   description:
     'Code-first Salesforce contract work: integration frameworks, Apex architecture and async systems at scale. Engineering, not admin.',
   hero: {
-    // The headline is rendered as `headline` followed by `highlight` in green.
+    eyebrow: 'Salesforce contract work',
+    // The headline is rendered as `headline` followed by `highlight` in the accent colour.
     headline: 'Salesforce engineering for the',
     highlight: 'hard parts',
     lede: 'Code-first contract work: integration frameworks, Apex architecture and async systems at scale. Engineering, not admin.',
@@ -54,28 +51,21 @@ export const home = {
     source: 'SALESFORCE',
     framework: ['INTEGRATION', 'FRAMEWORK'],
     targets: ['REST API', 'DATA STORE', 'QUEUES'],
-    dimensions: ['APEX / LWC', 'IN + OUTBOUND'],
   },
-  servicesLabel: '// services',
-  workLabel: '// selected work',
-  work: [
-    { label: 'Hargreaves Lansdown', text: 'Led the rollout of AI.' },
-    {
-      label: 'Hargreaves Lansdown',
-      text: 'Designed the inbound and outbound integration framework and the data-access layer for off-platform data.',
-    },
-    {
-      label: 'Certinia',
-      text: 'Led an engineering team; co-architected bulk resource matching of 2,000+ work items in minutes with Queueable Apex.',
-    },
-  ] satisfies Row[],
-  workLink: { label: 'See all work', href: '/work/' } satisfies Link,
+};
+
+// The band between Services and Work. Leave `href` empty until the example site is live:
+// the name is then shown without a link.
+export const websites = {
+  label: '// also',
+  heading: 'I build websites too',
+  lede: 'Alongside the Salesforce work, I design and build websites.',
+  exampleLabel: 'Example work',
+  example: { label: 'Fit with Finn', href: '' } satisfies Link,
+  exampleNote: 'Gym website',
 };
 
 export const about = {
-  title: 'About | Beardmore Development',
-  description:
-    'Matthew Beardmore, Senior Salesforce Developer: who you would work with and how he works.',
   label: '// about',
   heading: "Who you'd work with",
   lede: "I'm Matthew Beardmore, a Senior Salesforce Developer at Hargreaves Lansdown and previously an Engineering Team Leader at Certinia.",
@@ -118,9 +108,6 @@ export const about = {
 };
 
 export const contact = {
-  title: 'Contact | Beardmore Development',
-  description:
-    'Email Matthew Beardmore about Salesforce contract work. Available alongside a full-time role, UK and remote.',
   label: '// contact',
   heading: 'Get in touch',
   includeLabel: '// what to include in your email',

@@ -1,7 +1,7 @@
-// The full work history for /work/, grouped by employer. Facts only: everything here is from the CV.
+// The full work history for the Work section, grouped by employer. Facts only: everything here is from the CV.
 // No customer names.
 
-interface Role {
+export interface Role {
   title: string;
   dates: string;
   points: string[];
@@ -13,9 +13,6 @@ interface Employer {
 }
 
 export const workPage = {
-  title: 'Selected work | Beardmore Development',
-  description:
-    'Salesforce engineering work by Matthew Beardmore at Hargreaves Lansdown and Certinia, and earlier self-employed full stack work.',
   label: '// selected work',
   heading: 'Selected work',
   lede: 'What I have designed, built and led, by employer.',

@@ -1,0 +1,14 @@
+---
+// A labelled block: a mono kicker with a rule under it, then the content.
+interface Props {
+  /** Written as "// label" in the data files; the slashes are dropped here. */
+  label: string;
+}
+
+const label = Astro.props.label.replace(/^\/\/\s*/, '');
+---
+
+<section>
+  <h4 class="kicker">{label}</h4>
+  <slot />
+</section>

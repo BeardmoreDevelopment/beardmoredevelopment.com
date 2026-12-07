@@ -1,0 +1,20 @@
+---
+import type { Row } from '../data/site';
+
+interface Props {
+  items: Row[];
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="rows">
+  {
+    items.map((row) => (
+      <div>
+        <dt>{row.label}</dt>
+        <dd>{row.text}</dd>
+      </div>
+    ))
+  }
+</dl>

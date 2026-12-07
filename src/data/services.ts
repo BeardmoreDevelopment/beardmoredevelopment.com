@@ -1,4 +1,4 @@
-// The four services. Each one becomes a card and a page at /services/<slug>/.
+// The four services. Each one becomes a slide in the Services section, with the id `svc-<slug>`.
 // `evidence` must stay factual: only things the CV says.
 import type { Row } from './site';
 
@@ -16,21 +16,19 @@ export interface Service {
 }
 
 export const servicesPage = {
-  title: 'Services | Beardmore Development',
-  description:
-    'Salesforce contract services: integration frameworks, Apex architecture, async processing at scale and Lightning Web Component libraries.',
   label: '// services',
   heading: 'Services',
   lede: 'Four kinds of code-first Salesforce work. Each is something I have designed and built in production.',
-  // Heading for screen readers above the card list.
+  // Screen-reader names for the slider and its controls.
   listHeading: 'All services',
+  chooser: 'Choose a service',
+  previous: 'Previous service',
+  next: 'Next service',
   labels: {
     intro: '// what it is',
     needs: '// when a team needs it',
     deliverables: '// what you get',
     evidence: "// where I've done this",
-    pager: 'Other services',
-    back: 'All services',
   },
 };
 
