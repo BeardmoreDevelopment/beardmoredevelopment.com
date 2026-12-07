@@ -114,15 +114,24 @@
 
   function setSheet(i) {
     activeSheet = i;
-    const id = sheets[i].id;
-    navLinks.forEach((a) => a.dataset.go === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     sheetNo.textContent = sheets[i].dataset.sheet;
+  }
+  // The websites band sits between two sheets and has its own nav link, so the nav is tracked apart from the sheet number.
+  const band = $('#websites');
+  let activeNav = null;
+  function setNav(id) {
+    if (id === activeNav) return;
+    activeNav = id;
+    navLinks.forEach((a) => a.dataset.go === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   }
   function trackScroll() {
     const H = innerHeight;
     let s = 0;
     for (let i = 0; i < sheets.length; i++) if (sheets[i].getBoundingClientRect().top <= H * 0.5) s = i;
     if (s !== activeSheet) setSheet(s);
+    const line = 192;
+    const b = band ? band.getBoundingClientRect() : null;
+    setNav(b && b.top <= line && b.bottom > line ? band.id : sheets[s].id);
     const max = root.scrollHeight - H;
     bar.style.transform = `scaleX(${max > 0 ? clamp(scrollY / max, 0, 1) : 0})`;
     if (sheets[s].id === 'work') {

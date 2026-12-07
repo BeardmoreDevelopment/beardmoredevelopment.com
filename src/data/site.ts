@@ -20,7 +20,7 @@ export const site = {
   emailButton: 'Email me',
   skipLink: 'Skip to content',
   // Each entry is the id of a section on the home page.
-  nav: ['services', 'work', 'about', 'contact'],
+  nav: ['services', 'websites', 'work', 'about', 'contact'],
   copyButton: 'Copy address',
   contact: {
     availability: 'Available for contract work alongside a full-time role.',
@@ -39,7 +39,7 @@ export const home = {
   description:
     'Code-first Salesforce contract work: integration frameworks, Apex architecture and async systems at scale. Engineering, not admin.',
   hero: {
-    eyebrow: 'Salesforce contract work',
+    eyebrow: 'Salesforce contract work and websites',
     // The headline is rendered as `headline` followed by `highlight` in the accent colour.
     headline: 'Salesforce engineering for the',
     highlight: 'hard parts',
@@ -54,10 +54,10 @@ export const home = {
   },
 };
 
-// The band between Services and Work. Leave `href` empty until the example site is live:
+// The band between Services and Work, with its own nav link. Leave `href` empty until the example site is live:
 // the name is then shown without a link.
 export const websites = {
-  label: '// also',
+  label: '// websites',
   heading: 'I build websites too',
   lede: 'Alongside the Salesforce work, I design and build websites.',
   exampleLabel: 'Example work',
