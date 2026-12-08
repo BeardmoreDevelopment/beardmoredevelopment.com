@@ -55,6 +55,17 @@ a{color:inherit}
 .nav li a[aria-current="true"]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}
 .nav__sheet{color:var(--muted);letter-spacing:.08em;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nav__sheet b{color:var(--ink);font-weight:700}
+/* light and dark switch: a half-filled circle that turns over */
+.nav__theme{
+  appearance:none;border:0;background:none;cursor:pointer;flex:none;
+  display:grid;place-items:center;width:36px;height:44px;margin-right:-8px;padding:0;color:var(--ink);
+}
+.nav__theme span{
+  width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;
+  background:linear-gradient(90deg,currentColor 50%,transparent 50%);transition:transform .35s;
+}
+.nav__theme[aria-pressed="true"] span{transform:rotate(180deg)}
+.nav__theme:hover span{border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}
 .nav__bar{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
 
 /* ---------- the model ---------- */
@@ -306,9 +317,14 @@ a.band__card:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--acc
   .nav{gap:12px;font-size:12px}
   .nav ul{gap:10px}
 }
-@media (max-width:379px){
-  .nav{font-size:11px}
+@media (max-width:419px){
+  .nav{gap:8px;font-size:11px}
   .nav ul{gap:8px}
+}
+@media (max-width:359px){
+  .nav{gap:6px;font-size:10px;padding:0 10px}
+  .nav ul{gap:6px}
+  .nav__theme{width:30px;margin-right:-6px}
 }
 @media (min-width:960px){
   .sheet{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);column-gap:clamp(24px,4vw,64px);

@@ -39,6 +39,13 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content="en_GB" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Apply a saved light or dark choice before the page is drawn. Without one, the device setting decides. -->
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem('bd-theme');
+        if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -73,6 +80,16 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
       <p class="nav__sheet" aria-hidden="true">
         SHEET <b id="sheetNo">{sheet}</b>{sheetCount && ` / ${sheetCount}`}
       </p>
+      <button
+        class="nav__theme"
+        id="theme"
+        type="button"
+        data-to-dark={site.theme.toDark}
+        data-to-light={site.theme.toLight}
+        hidden
+      >
+        <span aria-hidden="true"></span>
+      </button>
       <span class="nav__bar" id="bar"></span>
     </header>
     <slot name="before-main" />
@@ -91,5 +108,37 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
         }
       </dl>
     </footer>
+    <script>
+      // The light and dark switch. The choice is saved in the browser and applied by the inline script in the head.
+      const root = document.documentElement;
+      const button = document.getElementById('theme');
+      const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+      const current = () => root.dataset.theme ?? (prefersDark.matches ? 'dark' : 'light');
+
+      function sync() {
+        if (!button) return;
+        const dark = current() === 'dark';
+        button.setAttribute('aria-label', (dark ? button.dataset.toLight : button.dataset.toDark) ?? '');
+        button.setAttribute('aria-pressed', String(dark));
+        const paper = getComputedStyle(root).getPropertyValue('--paper').trim();
+        document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', paper));
+      }
+
+      if (button) {
+        button.hidden = false;
+        button.addEventListener('click', () => {
+          const next = current() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('bd-theme', next);
+          } catch {
+            // Private browsing: the choice lasts for this page only.
+          }
+          sync();
+        });
+        prefersDark.addEventListener('change', sync);
+        sync();
+      }
+    </script>
   </body>
 </html>
