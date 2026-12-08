@@ -22,6 +22,8 @@ export const site = {
   // Each entry is the id of a section on the home page.
   nav: ['services', 'websites', 'work', 'about', 'contact'],
   copyButton: 'Copy address',
+  // Screen-reader names for the light and dark switch in the header.
+  theme: { toDark: 'Switch to the dark theme', toLight: 'Switch to the light theme' },
   contact: {
     availability: 'Available for contract work alongside a full-time role.',
     location: 'UK / Remote',

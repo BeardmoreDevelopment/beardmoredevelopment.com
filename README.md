@@ -12,7 +12,7 @@ The home page is laid out as a drawing set: five sheets (intro, services, work, 
 | 404 | `src/pages/404.astro` |
 | `/services/`, `/services/<slug>/`, `/work/`, `/about/`, `/contact/` | The addresses of the old multi-page site. Each is a small page (`src/layouts/Redirect.astro`) that sends the reader to the matching section of the home page. |
 
-`src/layouts/Base.astro` holds the `<head>`, the header and the title-block footer. All styling is in `src/styles/global.css`; the colours are the custom properties at the top, with a light and a dark set.
+`src/layouts/Base.astro` holds the `<head>`, the header and the title-block footer. All styling is in `src/styles/global.css`; the colours are the custom properties at the top, with a light and a dark set. The page follows the device setting until the visitor uses the switch in the header, which saves the choice in the browser as `bd-theme`.
 
 ## The drawings
 
