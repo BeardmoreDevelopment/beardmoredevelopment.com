@@ -11,7 +11,6 @@
 // Dependabot or from forks, and nothing is published from those.
 //
 // This file is the same in matthewbeardmore.com and beardmoredevelopment.com. Change both.
-import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +67,21 @@ function scan(name, views, digitViews) {
   });
 }
 
+/** The words, details and links of a PDF, with its lines joined in each way a word could be split. */
+async function readPdf(file) {
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const pdf = await getDocument({ data: new Uint8Array(readFileSync(file)), verbosity: 0 }).promise;
+  const parts = [JSON.stringify((await pdf.getMetadata()).info)];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    parts.push(...(await page.getTextContent()).items.map((item) => item.str ?? ''));
+    parts.push(...(await page.getAnnotations()).map((note) => note.url ?? ''));
+  }
+  // The dates in the details are full of digits that mean nothing.
+  const clean = parts.map((part) => part.replace(/D:\d{14}/g, ''));
+  return [clean.join(''), clean.join(' ')].map(decode);
+}
+
 for (const file of files) {
   const name = relative(dist, file);
   scan(`file name ${files.indexOf(file) + 1}`, [name], [name.replace(/^_astro\/.*/, '')]);
@@ -75,12 +89,10 @@ for (const file of files) {
   if (file.endsWith('.pdf')) {
     // The text in a PDF is compressed, so it has to be extracted to be searched.
     try {
-      const text = ['pdftotext', 'pdfinfo'].map((tool) =>
-        execFileSync(tool, tool === 'pdftotext' ? [file, '-'] : [file], { encoding: 'utf8' }),
-      );
+      const text = await readPdf(file);
       scan(name, text, text);
-    } catch {
-      failures.push(`${name}: could not be read. Install poppler-utils so that PDFs can be checked`);
+    } catch (error) {
+      failures.push(`${name}: could not be read (${error.message}). PDFs need the pdfjs-dist package`);
     }
     continue;
   }

@@ -49,16 +49,14 @@ The first time, `npx playwright install chromium` fetches the browser for the te
 - `.banned-strings`, an untracked file beside `package.json`, with one word or run of digits per line;
 - the `BANNED_STRINGS` environment variable, with the same contents.
 
-Without a list the build fails, rather than publishing unchecked. The one exception is a pull request on GitHub, where Dependabot has no access to the secret: only the links are checked there, and nothing is published.
+Without a list the build fails, rather than publishing unchecked. The one exception is a workflow run on GitHub that has no access to the secret: only the links are checked there, and nothing is published.
 
 ## Publishing
 
-`.github/workflows/deploy.yml` type-checks, builds and tests every pull request, and publishes `main` to GitHub Pages. It needs two settings in the repository, once:
+GitHub Pages serves the `gh-pages` branch. Two things can publish to it:
 
-1. Settings > Secrets and variables > Actions: a secret called `BANNED_STRINGS` with the list.
-2. Settings > Pages > Source: "GitHub Actions". Check that the custom domain is still beardmoredevelopment.com.
-
-Until the second is done, `./deploy.sh` publishes the latest commit on `main` from this machine to the `gh-pages` branch. Delete it afterwards.
+- `./deploy.sh`, from this machine. It publishes the latest commit on `main`, after checking and building it.
+- `.github/workflows/deploy.yml`, on every push to `main`. It needs a secret called `BANNED_STRINGS`, holding the list, under Settings > Secrets and variables > Actions. Without it the workflow still builds and tests, but publishes nothing.
 
 ## Sister site
 

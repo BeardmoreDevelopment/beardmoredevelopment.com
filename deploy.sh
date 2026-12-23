@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publishes main from this machine: checks and builds the site, then force-pushes dist/ to the
-# gh-pages branch. The Actions workflow (.github/workflows/deploy.yml) does the same on every push
-# to main; delete this file once GitHub Pages is set to deploy from Actions (see README.md).
+# gh-pages branch. The workflow in .github/workflows/deploy.yml does the same on every push to main
+# once it has the BANNED_STRINGS secret (see README.md); this script still works either way.
 set -euo pipefail
 
 cd "$(dirname "$0")"
