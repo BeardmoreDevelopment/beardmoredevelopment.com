@@ -3,12 +3,16 @@
 interface Props {
   /** Written as "// label" in the data files; the slashes are dropped here. */
   label: string;
+  /** Heading level, one below the heading the block sits under. */
+  level?: 3 | 4;
 }
 
+const { level = 4 } = Astro.props;
 const label = Astro.props.label.replace(/^\/\/\s*/, '');
+const Tag = `h${level}` as const;
 ---
 
 <section>
-  <h4 class="kicker">{label}</h4>
+  <Tag class="kicker">{label}</Tag>
   <slot />
 </section>

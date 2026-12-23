@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
-import { site } from '../data/site';
+import archivo from '../fonts/archivo.woff2?url';
+import { enquiry, site } from '../data/site';
+import { mailto } from '../lib/mailto';
 
 interface Props {
   title: string;
@@ -9,17 +11,33 @@ interface Props {
   home?: boolean;
   /** The sheet number shown in the header. The home page updates it while scrolling. */
   sheet?: string;
-  sheetCount?: string;
   /** For the 404 page: no canonical URL, and kept out of search results. */
   noindex?: boolean;
 }
 
-const { title, description, home = false, sheet = '01', sheetCount, noindex = false } = Astro.props;
+const { title, description, home = false, sheet = '01', noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // "beardmoreDevelopment()" in full, "bD()" on narrow screens.
 const first = site.wordmark.replace(/\(\)$/, '');
 const rest = '()';
 const short = first[0] + first.replace(/[^A-Z]/g, '');
+
+// Structured data: the business, and the person behind it, who has the same @id on the CV site.
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': new URL('/#business', Astro.site).href,
+  name: site.name,
+  url: new URL('/', Astro.site).href,
+  email: site.email,
+  logo: new URL('/apple-touch-icon.png', Astro.site).href,
+  founder: {
+    '@type': 'Person',
+    '@id': 'https://matthewbeardmore.com/#person',
+    name: 'Matthew Beardmore',
+    url: 'https://matthewbeardmore.com/',
+  },
+};
 ---
 
 <!doctype html>
@@ -38,20 +56,29 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content="en_GB" />
+    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.shareAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- Apply a saved light or dark choice before the page is drawn. Without one, the device setting decides. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {home && <script is:inline type="application/ld+json" set:html={JSON.stringify(business)} />}
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <!-- Before the page is drawn: note that scripts run, and apply a saved light or dark choice.
+         Without one, the device setting decides. -->
     <script is:inline>
+      document.documentElement.classList.add('js');
+      // If the scripts cannot be fetched, show the page as it is without them.
+      addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'SCRIPT') document.documentElement.classList.remove('js');
+      }, true);
       try {
         var saved = localStorage.getItem('bd-theme');
         if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
       } catch (e) {}
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <a class="skip" href="#main">{site.skipLink}</a>
@@ -59,17 +86,16 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
       <a
         class="nav__mark"
         href={home ? '#intro' : '/'}
-        data-go={home ? 'intro' : undefined}
-        aria-label={`${site.name}, ${home ? 'back to the top' : 'home'}`}
       >
         <span class="full">{first}<i>{rest}</i></span><span class="short">{short}<i>{rest}</i></span>
+        <span class="vh">, {home ? 'back to the top' : 'home'}</span>
       </a>
       <nav aria-label="Main">
         <ul>
           {
             site.nav.map((id) => (
               <li>
-                <a href={home ? `#${id}` : `/#${id}`} data-go={home ? id : undefined}>
+                <a href={home ? `#${id}` : `/#${id}`}>
                   {id}
                 </a>
               </li>
@@ -78,7 +104,7 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
         </ul>
       </nav>
       <p class="nav__sheet" aria-hidden="true">
-        SHEET <b id="sheetNo">{sheet}</b>{sheetCount && ` / ${sheetCount}`}
+        SHEET <b id="sheetNo">{sheet}</b>
       </p>
       <button
         class="nav__theme"
@@ -93,7 +119,7 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
       <span class="nav__bar" id="bar"></span>
     </header>
     <slot name="before-main" />
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="titleblock">
@@ -102,11 +128,15 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
           site.titleBlock.map((cell) => (
             <div>
               <dt>{cell.label}</dt>
-              <dd>{cell.text}</dd>
+              <dd>{cell.href ? <a href={cell.href}>{cell.text}</a> : cell.text}</dd>
             </div>
           ))
         }
       </dl>
+      <p class="titleblock__foot">
+        <a href={mailto(enquiry.subject)}>{site.email}</a>
+        {site.legal && <span>{site.legal}</span>}
+      </p>
     </footer>
     <script>
       // The light and dark switch. The choice is saved in the browser and applied by the inline script in the head.
@@ -119,7 +149,7 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
         if (!button) return;
         const dark = current() === 'dark';
         button.setAttribute('aria-label', (dark ? button.dataset.toLight : button.dataset.toDark) ?? '');
-        button.setAttribute('aria-pressed', String(dark));
+        button.dataset.dark = String(dark);
         const paper = getComputedStyle(root).getPropertyValue('--paper').trim();
         document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', paper));
       }
@@ -139,6 +169,17 @@ const short = first[0] + first.replace(/[^A-Z]/g, '');
         prefersDark.addEventListener('change', sync);
         sync();
       }
+
+      // Section links glide, but only once the page has settled: a smooth jump that starts while
+      // fonts are still arriving ends in the wrong place. Nor for anyone moving by keyboard: a glide
+      // that is still running when Enter is pressed makes the browser drop the jump.
+      let byKeyboard = false;
+      addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') return;
+        byKeyboard = true;
+        root.classList.remove('ready');
+      });
+      addEventListener('load', () => setTimeout(() => root.classList.toggle('ready', !byKeyboard), 400));
     </script>
   </body>
 </html>

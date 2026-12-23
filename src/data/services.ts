@@ -6,6 +6,10 @@ export interface Service {
   slug: string;
   id: string;
   title: string;
+  /** One word for the tab on narrow screens. */
+  short: string;
+  /** The title as it reads in the middle of a sentence. */
+  topic: string;
   /** One line, shown on the cards. */
   summary: string;
   /** "What it is" paragraphs. */
@@ -18,7 +22,7 @@ export interface Service {
 export const servicesPage = {
   label: '// services',
   heading: 'Services',
-  lede: 'Four kinds of code-first Salesforce work. Each is something I have designed and built in production.',
+  lede: 'Four kinds of code-first Salesforce work, each drawn from systems I have helped design and build in production.',
   // Screen-reader names for the slider and its controls.
   listHeading: 'All services',
   chooser: 'Choose a service',
@@ -28,8 +32,10 @@ export const servicesPage = {
     intro: '// what it is',
     needs: '// when a team needs it',
     deliverables: '// what you get',
-    evidence: "// where I've done this",
+    evidence: '// where I’ve done this, as an employee',
   },
+  /** The email link that closes each service, followed by the service's `topic`. */
+  ask: 'Email me about',
 };
 
 export const services: Service[] = [
@@ -37,18 +43,20 @@ export const services: Service[] = [
     slug: 'integration-frameworks',
     id: 'S-01',
     title: 'Integration frameworks',
-    summary: 'Inbound and outbound REST, built once and reused.',
+    short: 'Integration',
+    topic: 'integration frameworks',
+    summary: 'One pattern for every inbound and outbound integration in your org.',
     intro: [
       'An integration framework is one standard way for Salesforce to call external systems and to be called by them. Each new connection is built on the same framework, so no integration brings its own approach to callouts, errors and tests.',
       'Where Salesforce is not the system of record, the framework can include a data-access layer for off-platform data, so the platform stays performant, secure and maintainable.',
     ],
     needs: [
       'Every integration in the org has been built differently and each is hard to maintain.',
-      "Salesforce needs to read and write data it doesn't own.",
+      'Salesforce needs to read and write data it doesn’t own.',
       'More integrations are on the roadmap and you want them built on one pattern.',
     ],
     deliverables: [
-      'An inbound and outbound REST integration framework in Apex, built once and reused.',
+      'An inbound and outbound REST integration framework in Apex, written for your org and shared by every integration in it.',
       'A data-access layer for off-platform data sources, where you need one.',
       'Documented designs your developers can follow for the next integration.',
       'Code review while the team adopts it.',
@@ -56,7 +64,7 @@ export const services: Service[] = [
     evidence: [
       {
         label: 'Hargreaves Lansdown',
-        text: "Designed and built the practice's inbound and outbound integration framework, standardising how Salesforce connects to external systems and services.",
+        text: 'Designed and built the practice’s inbound and outbound integration framework, standardising how Salesforce connects to external systems and services.',
       },
       {
         label: 'Hargreaves Lansdown',
@@ -72,6 +80,8 @@ export const services: Service[] = [
     slug: 'apex-architecture',
     id: 'S-02',
     title: 'Apex architecture',
+    short: 'Apex',
+    topic: 'Apex architecture',
     summary: 'Controller–Service–Selector, coding standards and code review.',
     intro: [
       'Apex architecture is how the code in an org is laid out: where the logic lives, how it reaches data and how it is tested.',
@@ -107,6 +117,8 @@ export const services: Service[] = [
     slug: 'async-at-scale',
     id: 'S-03',
     title: 'Async at scale',
+    short: 'Async',
+    topic: 'async at scale',
     summary: 'Queueable, Batch and bulk processing that holds up.',
     intro: [
       'Some work is too big for a single transaction: bulk matching, large data changes, chains of jobs that depend on each other.',
@@ -126,7 +138,7 @@ export const services: Service[] = [
     evidence: [
       {
         label: 'Certinia',
-        text: 'Orchestrated and co-architected a bulk resource-matching system, matching 2,000+ work items with Queueable Apex and returning results in minutes.',
+        text: 'Co-architected a bulk resource-matching system, matching 2,000+ work items with Queueable Apex and returning results in minutes.',
       },
       {
         label: 'Certinia',
@@ -138,6 +150,8 @@ export const services: Service[] = [
     slug: 'lwc-libraries',
     id: 'S-04',
     title: 'LWC libraries',
+    short: 'LWC',
+    topic: 'LWC libraries',
     summary: 'Shared, accessible components a team can build on.',
     intro: [
       'A shared Lightning Web Component library gives a team one set of well-built, accessible components to assemble features from, so the same UI is not rebuilt in every project.',
@@ -161,7 +175,7 @@ export const services: Service[] = [
       },
       {
         label: 'Certinia',
-        text: "Rewrote the entire PSA skills flow for one of Certinia's largest customers in LWC, to best-practice accessibility standards, with reusable shared components now serving tens of thousands of users daily.",
+        text: 'Rewrote the entire skills flow of Certinia’s Professional Services Automation product in LWC for one of its largest customers, to best-practice accessibility standards. The shared components went on to serve tens of thousands of users a day.',
       },
       {
         label: 'Certinia',

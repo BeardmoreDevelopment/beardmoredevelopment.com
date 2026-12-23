@@ -1,89 +1,75 @@
-// The full work history for the Work section, grouped by employer. Facts only: everything here is from the CV.
-// No customer names.
+// The Work section: a few pieces of work told as problem, build and result, then the employment
+// history in short. Facts only, and no customer names. The CV site (src/data/roles.ts in the
+// matthewbeardmore.com repo) holds the full list of points for each role and is the source of
+// truth for all of them: change a fact there first.
+
+export interface Case {
+  title: string;
+  employer: string;
+  /** Title of the role it was done in; must match an entry in `roles`. */
+  role: string;
+  problem: string;
+  built: string;
+  result: string;
+}
 
 export interface Role {
   title: string;
+  employer: string;
   dates: string;
-  points: string[];
-}
-
-interface Employer {
-  name: string;
-  roles: Role[];
 }
 
 export const workPage = {
   label: '// selected work',
   heading: 'Selected work',
-  lede: 'What I have designed, built and led, by employer.',
+  lede: 'Four pieces of work I have designed, built or helped to build as an employee.',
+  labels: { problem: 'Problem', built: 'Built', result: 'Result' },
+  historyLabel: '// employment',
 };
 
-export const employers: Employer[] = [
+export const cases: Case[] = [
   {
-    name: 'Hargreaves Lansdown',
-    roles: [
-      {
-        title: 'Senior Salesforce Developer',
-        dates: 'Jan 2026 – present',
-        points: [
-          'Led the rollout of AI at Hargreaves Lansdown.',
-          "Designed and built the practice's inbound and outbound integration framework, standardising how Salesforce connects to external systems and services.",
-          'Architected the core CRUD data-access layer for off-platform data sources where Salesforce is not the system of record, keeping the platform performant, secure and maintainable.',
-          'Established Apex and LWC best-practice guidelines built on the Controller–Service–Selector pattern with an emphasis on simplicity (KISS), reinforced through code reviews.',
-          'Built a suite of shared, reusable UI components that reduced developer training time and sped up delivery of new features.',
-          'Led technical architecture decisions for the Salesforce practice, documenting designs and guiding both technical and non-technical stakeholders.',
-        ],
-      },
-    ],
+    title: 'One integration framework for a Salesforce practice',
+    employer: 'Hargreaves Lansdown',
+    role: 'Senior Salesforce Developer',
+    problem: 'Salesforce had to work with external systems and services, and with data it is not the system of record for.',
+    built:
+      'An inbound and outbound integration framework, and the core data-access layer that reads and writes off-platform data.',
+    result: 'One standard way for Salesforce to connect to external systems and services.',
   },
   {
-    name: 'Certinia',
-    roles: [
-      {
-        title: 'Engineering Team Leader',
-        dates: 'Oct 2024 – Jan 2026',
-        points: [
-          'Led an engineering team, mentoring engineers and giving architectural guidance across teams on scalability, compatibility and reusability.',
-          'Orchestrated and co-architected a bulk intelligent resource-matching system, matching 2,000+ work items with Queueable Apex and returning results in minutes.',
-          'Helped design and implement an org-wide async management service with load balancing across packages, dependent async handling, cancellation support and a monitoring UI.',
-          "Managed service pack releases for Salesforce's largest ISV product, coordinating testing, builds and customer communications within strict packaging restrictions, and created new Jenkins CI/CD pipelines to improve automation.",
-          'Rewrote a complex Lightning Web Component to follow best practices, simplifying messaging channels and adding caching for faster data fetches.',
-          'Built a new LWC from scratch for contact work-history tracking, using Bryntum and Lightning components to support search and lazy loading.',
-        ],
-      },
-      {
-        title: 'Software Engineer',
-        dates: 'Mar 2023 – Oct 2024',
-        points: [
-          "Rewrote the entire PSA skills flow for one of Certinia's largest customers, rebuilding it in LWC to best-practice accessibility standards, with reusable shared components now serving tens of thousands of users daily.",
-          'Co-created an off-platform resource-matching engine callable from Salesforce orgs, combining Python, AWS, vector databases and mathematical scoring algorithms to deliver near real-time matches.',
-          'Developed internal DevOps tooling for org creation and deployment: provisioning users, managing translations and automating managed and unmanaged deployments, with Jenkins pipelines for org testing and deployments.',
-          'Partnered with UX and Product early in the lifecycle to avoid technical constraints and reduce rework.',
-          'Mentored new developers on PSA, providing technical onboarding and reinforcing coding standards.',
-        ],
-      },
-      {
-        title: 'Associate Software Engineer',
-        dates: 'Aug 2022 – Mar 2023',
-        points: [
-          'Delivered in a small, managerless team, introducing methodologies still in use today.',
-          'Rapidly gained product knowledge to deliver customer-critical features under deadline pressure for a key client.',
-        ],
-      },
-    ],
+    title: 'Bulk resource matching',
+    employer: 'Certinia',
+    role: 'Engineering Team Leader',
+    problem: 'Matching people to thousands of work items is too much for a single Salesforce transaction.',
+    built:
+      'A matching system in Queueable Apex, which I co-architected. Before it, I co-created an off-platform matching engine in Python and AWS, using vector databases and scoring algorithms.',
+    result: '2,000+ work items matched, with results back in minutes.',
   },
   {
-    name: 'Self-employed / OTB Vendors',
-    roles: [
-      {
-        title: 'Full Stack Developer',
-        dates: 'Jan 2022 – Oct 2023',
-        points: [
-          'Rescued an abandoned project and launched it to market within 18 months, managing technical delivery, stakeholder engagement and recruitment.',
-          'Developed a whistleblowing web application, balancing MVP speed with cost constraints.',
-          'Built the Flask backend and lightweight UI for the BoxBar beer-vending machine project, covering monitoring, payments and error handling.',
-        ],
-      },
-    ],
+    title: 'Org-wide async management',
+    employer: 'Certinia',
+    role: 'Engineering Team Leader',
+    problem: 'Async jobs from several packages share one org, and depend on each other.',
+    built:
+      'Helped design and implement a service that balances load across packages, handles dependent jobs and supports cancellation.',
+    result: 'One place to see and control what is running, through a monitoring UI.',
   },
+  {
+    title: 'A skills flow rebuilt in LWC',
+    employer: 'Certinia',
+    role: 'Software Engineer',
+    problem: 'One of Certinia’s largest customers needed the skills flow of its Professional Services Automation product rebuilt.',
+    built: 'The entire flow, rewritten in Lightning Web Components to best-practice accessibility standards.',
+    result: 'Reusable shared components that went on to serve tens of thousands of users a day.',
+  },
+];
+
+/** Newest first. The staircase drawing has one step per role. */
+export const roles: Role[] = [
+  { title: 'Senior Salesforce Developer', employer: 'Hargreaves Lansdown', dates: 'Jan 2026 – present' },
+  { title: 'Engineering Team Leader', employer: 'Certinia', dates: 'Oct 2024 – Jan 2026' },
+  { title: 'Software Engineer', employer: 'Certinia', dates: 'Mar 2023 – Oct 2024' },
+  { title: 'Associate Software Engineer', employer: 'Certinia', dates: 'Aug 2022 – Mar 2023' },
+  { title: 'Full Stack Developer', employer: 'Self-employed / OTB Vendors', dates: 'Jan 2022 – Oct 2023' },
 ];

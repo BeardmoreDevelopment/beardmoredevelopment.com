@@ -1,10 +1,21 @@
 ---
-// The email button, the address as text, and a button that copies it.
-import { site } from '../data/site';
+// The email button, then the address as text beside a button that copies it.
+import { enquiry, site } from '../data/site';
+import { mailto } from '../lib/mailto';
 ---
 
 <div class="actions">
-  <a class="btn" href={`mailto:${site.email}`}>{site.emailButton} <span aria-hidden="true">&rarr;</span></a>
-  <span class="addr">{site.email}</span>
-  <button class="btn btn--ghost" type="button" data-copy={site.email}>{site.copyButton}</button>
+  <a class="btn" href={mailto(enquiry.subject, enquiry.body)}>{site.emailButton} <span aria-hidden="true">&rarr;</span></a>
+  <div class="actions__copy">
+    <button
+      class="btn btn--ghost"
+      type="button"
+      data-copy={site.email}
+      data-copied={site.copied}
+      data-copied-long={site.copiedLong}
+      data-selected={site.copySelected}
+      data-selected-long={site.copySelectedLong}>{site.copyButton}</button>
+    <span class="addr">{site.email}</span>
+    <span class="vh" role="status"></span>
+  </div>
 </div>
